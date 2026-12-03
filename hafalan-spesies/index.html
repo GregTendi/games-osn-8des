@@ -41,6 +41,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--grn);outline-of
 .bar>div{height:100%;background:var(--grn);transition:width 1s linear}
 .bar.low>div{background:var(--mag)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tag{padding:8px 10px}.tag i{font-size:15px}.tag span{font-size:13px}}
 .spec{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .spec img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--well)}
 .tag{padding:12px 14px;border-top:3px solid var(--grn)}
@@ -70,11 +71,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--grn);outline-of
 
 <section id="setup">
 <h1>Hafalan Spesies</h1>
-<p class="sub">Hafalkan foto dan nama ilmiah setiap spesies selama waktu yang ditentukan. Setelah itu, foto akan muncul satu per satu dan kamu harus memilih nama ilmiah yang tepat.</p>
+<p class="sub">Hafalkan foto dan nama ilmiah setiap spesies selama waktu yang ditentukan. Setelah itu, beberapa foto dipilih acak dan kamu harus memilih nama ilmiah yang tepat. Hafalkan semuanya, karena kamu tidak tahu mana yang akan keluar.</p>
 <div class="card">
 <label class="f">Waktu menghafal</label>
 <div class="row" id="presets"></div>
 <div class="row" style="margin-top:10px"><input type="number" id="mins" min="0.5" max="60" step="0.5" value="2" aria-label="Menit"><span>menit</span></div>
+<label class="f">Jumlah soal</label>
+<div class="row" id="nq"></div>
 <label class="f">Pilihan jawaban per soal</label>
 <div class="row" id="nopt"></div>
 <div class="prev" id="prev"></div>
@@ -118,21 +121,30 @@ const IM={"celegans": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA
 const SP=[
  {img:'celegans',sci:'Caenorhabditis elegans',com:'Cacing nematoda',dis:['Caenorhabditis briggsae','Pristionchus pacificus','Ascaris lumbricoides']},
  {img:'mangga',sci:'Mangifera indica',com:'Mangga',dis:['Mangifera foetida','Mangifera odorata','Mangifera caesia']},
- {img:'nila',sci:'Oreochromis niloticus',com:'Ikan nila',dis:['Oreochromis mossambicus','Oreochromis aureus','Tilapia zillii']}
-];
+ {img:'nila',sci:'Oreochromis niloticus',com:'Ikan nila',dis:['Oreochromis mossambicus','Oreochromis aureus','Tilapia zillii']},
+ {img:'drosophila',sci:'Drosophila melanogaster',com:'Lalat buah',dis:['Drosophila simulans','Drosophila virilis','Musca domestica']},
+ {img:'arabidopsis',sci:'Arabidopsis thaliana',com:'Selada tale (thale cress)',dis:['Arabidopsis lyrata','Brassica rapa','Capsella bursa-pastoris']},
+ {img:'zebrafish',sci:'Danio rerio',com:'Ikan zebra',dis:['Danio kyathit','Oryzias latipes','Puntigrus tetrazona']},
+ {img:'mencit',sci:'Mus musculus',com:'Mencit rumah',dis:['Rattus norvegicus','Rattus rattus','Mus caroli']},
+ {img:'ragi',sci:'Saccharomyces cerevisiae',com:'Ragi roti',dis:['Saccharomyces pastorianus','Schizosaccharomyces pombe','Candida albicans']},
+ {img:'padi',sci:'Oryza sativa',com:'Padi',dis:['Oryza glaberrima','Oryza rufipogon','Zea mays']},
+ {img:'xenopus',sci:'Xenopus laevis',com:'Katak cakar Afrika',dis:['Xenopus tropicalis','Lithobates catesbeianus','Duttaphrynus melanostictus']}
+].filter(s=>IM[s.img]);
 const $=id=>document.getElementById(id);
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let nOpt=4,tick=null,order=[],qi=0,answers=[];
+let nOpt=4,nQ=3,tick=null,order=[],qi=0,answers=[];
 const show=id=>['setup','memo','quiz','result'].forEach(s=>$(s).hidden=s!==id);
 // setup
 const PRE=[1,2,3,5];
 function setupUI(){
   const m=+$('mins').value;
   $('presets').innerHTML=PRE.map(p=>`<button class="chip" data-m="${p}" aria-pressed="${m===p}">${p} menit</button>`).join('');
+  $('nq').innerHTML=[3,5,0].filter(n=>n<SP.length).map(n=>`<button class="chip" data-q="${n}" aria-pressed="${nQ===n||(n===0&&nQ>=SP.length)}">${n?n+' soal':'Semua ('+SP.length+')'}</button>`).join('');
   $('nopt').innerHTML=[3,4].map(n=>`<button class="chip" data-n="${n}" aria-pressed="${nOpt===n}">${n} pilihan</button>`).join('');
 }
 $('presets').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){$('mins').value=b.dataset.m;setupUI()}});
+$('nq').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){nQ=+b.dataset.q||SP.length;setupUI()}});
 $('nopt').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){nOpt=+b.dataset.n;setupUI()}});
 $('mins').addEventListener('input',setupUI);
 $('prev').innerHTML=SP.map(s=>`<img src="${IM[s.img]}" alt="">`).join('')+`<span style="align-self:center;color:var(--mute);font-size:14px">${SP.length} spesies</span>`;
@@ -157,7 +169,7 @@ $('home').addEventListener('click',()=>{show('setup');setupUI()});
 // quiz
 function startQuiz(){
   clearInterval(tick);
-  order=shuf(SP.map((_,i)=>i));qi=0;answers=[];
+  order=shuf(SP.map((_,i)=>i)).slice(0,Math.min(nQ,SP.length));qi=0;answers=[];
   show('quiz');scrollTo(0,0);ask();
 }
 function ask(){
@@ -165,7 +177,7 @@ function ask(){
   const pool=[...s.dis,...SP.filter(x=>x!==s).map(x=>x.sci)];
   const opts=shuf([s.sci,...shuf([...new Set(pool)]).slice(0,nOpt-1)]);
   $('qimg').src=IM[s.img];
-  $('prog').textContent=`Soal ${qi+1} dari ${SP.length}`;
+  $('prog').textContent=`Soal ${qi+1} dari ${order.length}`;
   $('opts').innerHTML=opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('');
   $('fb').textContent='';$('next').hidden=true;
 }
@@ -175,13 +187,13 @@ $('opts').addEventListener('click',e=>{
   answers.push({s,pick,ok});
   for(const x of $('opts').children){x.disabled=true;if(x.dataset.o===s.sci)x.classList.add('right');else if(x===b)x.classList.add('wrong')}
   $('fb').innerHTML=ok?'<b style="color:var(--grn)">Benar!</b>':`<b style="color:var(--mag)">Kurang tepat.</b> Jawabannya <i class="sp">${esc(s.sci)}</i> (${esc(s.com)}).`;
-  $('next').hidden=false;$('next').textContent=qi+1<SP.length?'Lanjut':'Lihat hasil';$('next').focus();
+  $('next').hidden=false;$('next').textContent=qi+1<order.length?'Lanjut':'Lihat hasil';$('next').focus();
 });
-$('next').addEventListener('click',()=>{qi++;if(qi<SP.length)ask();else result()});
+$('next').addEventListener('click',()=>{qi++;if(qi<order.length)ask();else result()});
 function result(){
   const n=answers.filter(a=>a.ok).length;
-  $('score').textContent=`${n}/${SP.length}`;
-  $('msg').textContent=n===SP.length?'Sempurna! Semua nama ilmiah tepat.':'Perhatikan lagi nama yang terlewat, lalu coba hafalkan ulang.';
+  $('score').textContent=`${n}/${order.length}`;
+  $('msg').textContent=n===order.length?'Sempurna! Semua nama ilmiah tepat.':'Perhatikan lagi nama yang terlewat, lalu coba hafalkan ulang.';
   $('rev').innerHTML=answers.map(a=>`<div><img src="${IM[a.s.img]}" alt=""><span><i class="sp">${esc(a.s.sci)}</i><small>${esc(a.s.com)}</small>${a.ok?'<span class="ok">Benar</span>':`<span class="no">Jawabanmu: <i>${esc(a.pick)}</i></span>`}</span></div>`).join('');
   show('result');scrollTo(0,0);
 }

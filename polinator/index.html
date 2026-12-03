@@ -27,6 +27,7 @@ header p{margin:6px 0 0;color:var(--mute);max-width:64ch}
 main{max-width:1240px;margin:auto;padding:12px max(5vw,16px) 24px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
 .flowers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(min-width:1100px){.flowers{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .fl{background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,box-shadow .15s}
 .fl .ph{aspect-ratio:4/3;background:var(--well)}
 .fl .ph{position:relative;overflow:hidden;flex:none}
@@ -71,7 +72,7 @@ button:focus-visible,.po:focus-visible{outline:3px solid var(--grn);outline-offs
 <body>
 <header>
 <h1>Siapa penyerbuk bunga ini?</h1>
-<p>Seret kartu polinator ke bunga yang cocok, atau ketuk polinator lalu ketuk bunganya. Perhatikan warna, bentuk, dan susunan bunga.</p>
+<p>Seret kartu polinator ke bunga yang cocok, atau ketuk polinator lalu ketuk bunganya. Perhatikan warna, bentuk, dan susunan bunga. Satu polinator bisa menyerbuki lebih dari satu bunga.</p>
 </header>
 <main>
 <section class="flowers" id="flowers" aria-label="Bunga"></section>
@@ -98,27 +99,31 @@ const F=[
  {id:'merah',img:'f_merah',ans:'kupu',why:'Psikofili. Banyak bunga kecil berkumpul dalam satu tandan sebagai tempat hinggap, tabung mahkota panjang dan sempit dengan nektar di dasarnya sesuai probosis kupu-kupu yang panjang, cuping mahkota datar, dan warna cerah (contoh: soka/Ixora).'},
  {id:'agave',img:'f_agave',ans:'kelelawar',why:'Kiropterofili. Bunga besar dan kokoh di ujung tangkai tinggi yang menjauhi daun, benang sari banyak dan menjulur, nektar serta serbuk sari berlimpah, mekar pada malam hari.'},
  {id:'amentum',img:'f_amentum',ans:'angin',why:'Anemofili. Bunga jantan kecil tersusun dalam untai menggantung (amentum), tanpa mahkota mencolok, tanpa bau dan nektar, serbuk sari banyak dan ringan.'},
- {id:'raf',img:'f_raf',ans:'lalat1',why:'Sapromiofili. Warna merah kecoklatan berbintik menyerupai daging busuk, mengeluarkan bau bangkai, dan memiliki ruang (diafragma) tempat lalat bangkai masuk dan membawa serbuk sari.'}
-];
+ {id:'raf',img:'f_raf',ans:'lalat1',why:'Sapromiofili. Warna merah kecoklatan berbintik menyerupai daging busuk, mengeluarkan bau bangkai, dan memiliki ruang (diafragma) tempat lalat bangkai masuk dan membawa serbuk sari.'},
+ {id:'mulut',img:'f_mulut',ans:'lebah',why:'Melitofili. Mahkota berbibir (zigomorf) yang tertutup. Hanya lebah yang cukup berat dan kuat yang bisa menekan bibir bawah sebagai landasan untuk masuk ke nektar (contoh: bunga mulut naga/Antirrhinum).'},
+ {id:'lantana',img:'f_lantana',ans:'kupu',why:'Psikofili. Bunga-bunga kecil bertabung sempit tersusun rapat dalam satu kepala bunga datar sebagai tempat hinggap. Warnanya berubah (kuning menjadi merah/ungu) sebagai penanda bunga yang sudah diserbuki (contoh: tembelekan/Lantana).'},
+ {id:'durian',img:'f_durian',ans:'kelelawar',why:'Kiropterofili. Mekar pada malam hari, bunga besar berwarna krem menggantung di cabang besar sehingga mudah dijangkau, nektar dan benang sari banyak, beraroma kuat (penyerbuk utamanya kelelawar nektar Eonycteris spelaea).'},
+ {id:'jagung',img:'f_jagung',ans:'angin',why:'Anemofili. Malai bunga jantan di puncak tanaman dengan kepala sari menggantung keluar, serbuk sari sangat banyak, kecil, ringan, dan kering. Tidak ada mahkota, bau, atau nektar.'},
+ {id:'bangkai',img:'f_bangkai',ans:'lalat1',why:'Sapromiofili. Berbau bangkai, seludang merah keunguan menyerupai daging, dan tongkolnya menghasilkan panas (termogenesis) untuk menyebarkan bau. Penyerbuknya lalat dan kumbang bangkai (contoh: bunga bangkai/Amorphophallus titanum).'}
+].filter(f=>IM[f.img]);
 const NOTE='Ciri bunga (warna, bentuk, bau, waktu mekar, letak nektar) mencerminkan polinatornya. Pola ini disebut sindrom penyerbukan.';
 const $=id=>document.getElementById(id);
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const name=k=>P[k].n;
 let fOrder,pOrder,place,sel=null,checked=false,dg=null,locked=new Set();
+const LET='ABCDEFGHIJKLMNOP';
 function reset(){fOrder=shuf(F.map((_,i)=>i));pOrder=shuf(Object.keys(P));place={};sel=null;checked=false;locked=new Set();render()}
-const card=k=>`<div class="po${sel===k?' sel':''}" data-p="${k}" tabindex="0" role="button" aria-label="${name(k)}"><img src="${IM[P[k].img]}" alt=""><span>${name(k)}</span></div>`;
+const card=(k,fid)=>`<div class="po${sel===k&&!fid?' sel':''}" data-p="${k}"${fid?` data-from="${fid}"`:''} tabindex="0" role="button" aria-label="${name(k)}"><img src="${IM[P[k].img]}" alt=""><span>${name(k)}</span></div>`;
 function render(){
   $('flowers').innerHTML=fOrder.map(i=>{
     const f=F[i],k=place[f.id];
     let c='fl';if(locked.has(f.id))c+=' right';else if(checked&&k)c+=' wrong';
-    const slot=k?`${card(k)}<span class="lbl">${name(k)}</span>`:'Letakkan polinator di sini';
+    const slot=k?`${card(k,f.id)}<span class="lbl">${name(k)}</span>`:'Letakkan polinator di sini';
     const why=locked.has(f.id)?`<b>Tepat.</b> ${f.why}`:(checked&&k?`<b>Kurang tepat.</b> Coba pikirkan lagi ciri bunga ini.`:'');
-    return `<article class="${c}" data-f="${f.id}"><div class="ph"><img src="${IM[f.img]}" alt="Bunga ${'ABCDE'[fOrder.indexOf(i)]}"></div><div class="slot">${slot}</div><div class="why">${why}</div></article>`;
+    return `<article class="${c}" data-f="${f.id}"><div class="ph"><img src="${IM[f.img]}" alt="Bunga ${LET[fOrder.indexOf(i)]}"></div><div class="slot">${slot}</div><div class="why">${why}</div></article>`;
   }).join('');
-  const used=new Set(Object.values(place));
-  const free=pOrder.filter(k=>!used.has(k));
-  $('bank').innerHTML=free.map(card).join('');
-  $('left').textContent=Object.keys(place).length+'/'+F.length+' terpasang';
+  $('bank').innerHTML=pOrder.map(k=>card(k)).join('');
+  $('left').textContent=Object.keys(place).length+'/'+F.length+' bunga terisi';
   $('check').disabled=Object.keys(place).length<F.length||checked;
   $('check').textContent=locked.size&&locked.size<F.length?'Periksa lagi':'Periksa';
   const res=$('res');
@@ -129,18 +134,19 @@ function render(){
   }else res.className='res';
 }
 const allRight=()=>F.every(f=>place[f.id]===f.ans);
-function put(k,fid){
-  for(const x in place)if(place[x]===k)delete place[x];
+function put(k,fid,from){
+  if(from&&from!==fid&&!locked.has(from))delete place[from];
+  if(locked.has(fid))return;
   place[fid]=k;sel=null;checked=false;
   render();
 }
-function unplace(k){for(const x in place)if(place[x]===k)delete place[x];sel=null;checked=false;render()}
+function unplace(fid){if(locked.has(fid))return;delete place[fid];checked=false;render()}
 const flAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest?el.closest('.fl'):null};
 document.addEventListener('pointerdown',e=>{
   const c=e.target.closest&&e.target.closest('.po');if(!c||dg)return;
-  if(checked&&c.closest('.fl.right'))return;
+  if(c.closest('.fl.right'))return;
   e.preventDefault();
-  dg={k:c.dataset.p,el:c,x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,g:null,hot:null,inSlot:!!c.closest('.fl')};
+  dg={k:c.dataset.p,el:c,x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,g:null,hot:null,from:c.dataset.from||null};
 });
 addEventListener('pointermove',e=>{
   if(!dg||e.pointerId!==dg.id)return;
@@ -159,11 +165,11 @@ function end(e,cancel){
   const d=dg;dg=null;d.g?.remove();d.el.classList.remove('drag');d.hot?.classList.remove('hot');
   if(cancel)return;
   if(d.moved){
-    if(d.hot)put(d.k,d.hot.dataset.f);
-    else if(d.inSlot&&!flAt(e.clientX,e.clientY))unplace(d.k);
+    if(d.hot)put(d.k,d.hot.dataset.f,d.from);
+    else if(d.from&&!flAt(e.clientX,e.clientY))unplace(d.from);
     return;
   }
-  if(d.inSlot){unplace(d.k);return}
+  if(d.from){unplace(d.from);return}
   sel=sel===d.k?null:d.k;render();
 }
 addEventListener('pointerup',e=>end(e,false));
@@ -174,7 +180,7 @@ $('flowers').addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('po')){e.preventDefault();
-    if(e.target.closest('.fl'))unplace(e.target.dataset.p);else{sel=sel===e.target.dataset.p?null:e.target.dataset.p;render()}}
+    if(e.target.dataset.from)unplace(e.target.dataset.from);else{sel=sel===e.target.dataset.p?null:e.target.dataset.p;render()}}
 });
 $('check').addEventListener('click',()=>{
   for(const f of F)if(place[f.id]===f.ans)locked.add(f.id);
