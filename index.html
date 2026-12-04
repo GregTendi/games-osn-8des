@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Putar Game OSN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: panggung kuis yang meriah tapi rapi, satu seri dengan game-game lainnya
+   IDEA: roda undian di panggung acara, jarum di atas, juring berwarna safranin dan fast green
+   PICTURE: roda besar yang memenuhi layar pertama, tombol Putar di tengahnya
+   COLOUR and TYPE: magenta + hijau + dua nada pendukung; Sora tebal untuk nama game
+   LAYOUT: roda di kiri dan daftar game di kanan (layar lebar); di HP roda di atas, daftar di bawah */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f5,#121614);--card:light-dark(#ffffff,#1b201e);--ink:light-dark(#17201c,#e8eeea);
+--mute:light-dark(#5d6964,#9aa7a1);--line:light-dark(#dfe4e1,#2c3430);
+--mag:light-dark(#a3195b,#e2559a);--grn:light-dark(#0f8a78,#3cc4ae);--grnS:light-dark(#e2f4f0,#16302b);--magS:light-dark(#fbe7f0,#36192a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Sora,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4.4vw,44px)}h2{font-size:20px}
+header{max-width:1100px;margin:auto;padding:24px max(5vw,16px) 4px}
+header p{color:var(--mute);margin:6px 0 0;max-width:60ch}
+main{max-width:1100px;margin:auto;padding:16px max(5vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;width:min(100%,560px);aspect-ratio:1;margin:auto}
+.stage canvas{width:100%;height:100%;display:block}
+.pin{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid var(--ink);filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));z-index:2}
+.spin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26%;aspect-ratio:1;border-radius:50%;border:5px solid #fff;background:var(--ink);color:var(--bg);font:800 clamp(16px,3.4vw,24px) Sora,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3);z-index:2}
+.spin:disabled{cursor:default;opacity:.85}
+.spin:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--grn);outline-offset:3px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.list{display:grid;gap:8px;margin:12px 0}
+.it{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;min-height:56px}
+.it input{width:20px;height:20px;accent-color:var(--mag);flex:none}
+.it .sw{width:14px;height:14px;border-radius:4px;flex:none}
+.it b{display:block;font-weight:600}
+.it small{display:block;color:var(--mute);font-size:13px}
+.it.off{opacity:.5}
+.it .tag{margin-left:auto;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--grnS);color:var(--grn);white-space:nowrap}
+.it .tag.live{background:var(--magS);color:var(--mag)}
+.opt{display:flex;align-items:center;gap:10px;font-size:15px;margin-top:6px;cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:var(--mag)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button.b{min-height:46px;padding:8px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+a.b,button.b.pri{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 22px;border-radius:12px;background:var(--mag);border:0;color:#fff;font:700 17px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.hist{margin-top:14px;font-size:14px;color:var(--mute)}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(10,14,12,.6);display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:var(--card);border-radius:18px;max-width:460px;width:100%;padding:26px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.4);animation:pop .35s ease}
+.card .kick{font-size:14px;color:var(--mute);margin-bottom:6px}
+.card h2{font-size:clamp(26px,6vw,36px);margin-bottom:10px}
+.card p{color:var(--mute);margin:0 0 18px}
+.card .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.live{background:var(--magS);color:var(--ink);border-radius:12px;padding:12px 14px;text-align:start;font-size:15px;margin-bottom:18px}
+.live ul{margin:6px 0 0;padding-left:20px}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1>Game apa berikutnya?</h1>
+<p>Putar roda untuk memilih game latihan OSN Biologi. Hilangkan centang pada game yang tidak ingin diikutkan.</p>
+</header>
+<main>
+<section>
+<div class="stage">
+<div class="pin" aria-hidden="true"></div>
+<canvas id="wheel" aria-label="Roda pilihan game"></canvas>
+<button class="spin" id="spin">PUTAR</button>
+</div>
+</section>
+<aside class="panel">
+<h2>Daftar game</h2>
+<div class="list" id="list"></div>
+<label class="opt"><input type="checkbox" id="remove" checked> Keluarkan game yang sudah terpilih dari roda</label>
+<div class="row"><button class="b" id="reset">Kembalikan semua game</button></div>
+<div class="hist" id="hist"></div>
+</aside>
+</main>
+
+<div class="modal" id="modal" hidden>
+<div class="card" role="dialog" aria-modal="true" aria-labelledby="rname">
+<div class="kick">Game terpilih</div>
+<h2 id="rname"></h2>
+<p id="rdesc"></p>
+<div class="live" id="rlive" hidden></div>
+<div class="acts"><a class="b" id="rgo" href="#">Mainkan</a><button class="b" id="rclose">Tutup</button></div>
+</div>
+</div>
+
+<script>
+{
+// Tambah game baru di sini. Game tanpa url dimainkan langsung (tanpa perangkat).
+const GAMES=[
+ {id:'puzzle',name:'Puzzle Preparat',desc:'Susun jigsaw sayatan melintang, lalu tebak monokotil/dikotil dan organnya.',url:'puzzle-preparat/',col:'#a3195b'},
+ {id:'polinator',name:'Pasangkan Polinator',desc:'Pasangkan 10 bunga dengan polinatornya berdasarkan sindrom penyerbukan.',url:'polinator/',col:'#0f8a78'},
+ {id:'hafalan',name:'Hafalan Spesies',desc:'Hafalkan foto dan nama ilmiah, lalu tebak spesies yang keluar.',url:'hafalan-spesies/',col:'#d9822b'},
+ {id:'organ',name:'Tebak Organ',desc:'Satu pemain memegang perangkat di atas kepala, tim memberi petunjuk.',url:'tebak-organ/',col:'#3d5a98'},
+ {id:'gel',name:'Loading Gel Elektroforesis',desc:'Game langsung: muat sampel DNA ke sumur gel agarosa dengan mikropipet.',url:'',col:'#6b3fa0',
+  live:['Gel agarosa (atau gel latihan) dengan sumur','Mikropipet dan tip','Sampel/pewarna loading dye','Penilaian: ketepatan masuk sumur, tidak menusuk gel, tidak ada gelembung, waktu']}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let on=new Set(GAMES.map(g=>g.id)),angle=0,spinning=false,hist=[],actx=null;
+try{const s=JSON.parse(localStorage.getItem('spin-on')||'null');if(Array.isArray(s)&&s.length)on=new Set(s.filter(id=>GAMES.some(g=>g.id===id)))}catch(e){}
+const save=()=>{try{localStorage.setItem('spin-on',JSON.stringify([...on]))}catch(e){}};
+const active=()=>GAMES.filter(g=>on.has(g.id));
+const cv=$('wheel'),ctx=cv.getContext('2d');
+function wrap(text,maxW){const w=text.split(' '),lines=[];let cur='';for(const x of w){const t=cur?cur+' '+x:x;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=x}else cur=t}lines.push(cur);return lines}
+function draw(){
+  const S=cv.clientWidth,dpr=Math.min(2,devicePixelRatio||1);
+  if(cv.width!==Math.round(S*dpr)){cv.width=Math.round(S*dpr);cv.height=Math.round(S*dpr)}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,S,S);
+  const g=active(),R=S/2-6,c=S/2;
+  ctx.save();ctx.translate(c,c);
+  ctx.beginPath();ctx.arc(0,0,R+4,0,Math.PI*2);ctx.fillStyle='#17201c';ctx.fill();
+  if(!g.length){ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.fillStyle='#dfe4e1';ctx.fill();ctx.fillStyle='#5d6964';ctx.font='600 16px Inter,sans-serif';ctx.textAlign='center';ctx.fillText('Pilih minimal satu game',0,R*.62);ctx.restore();return}
+  const seg=Math.PI*2/g.length;
+  ctx.rotate(angle);
+  g.forEach((x,i)=>{
+    const a0=-Math.PI/2+i*seg-seg/2;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R,a0,a0+seg);ctx.closePath();ctx.fillStyle=x.col;ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3;ctx.stroke();
+    ctx.save();ctx.rotate(a0+seg/2);
+    const fs=Math.max(12,Math.min(22,S*0.036));ctx.font=`700 ${fs}px Sora,Inter,sans-serif`;ctx.fillStyle='#fff';ctx.textAlign='right';ctx.textBaseline='middle';
+    const maxW=R*0.56,lines=wrap(x.name,maxW).slice(0,3);
+    lines.forEach((l,k)=>ctx.fillText(l,R-16,(k-(lines.length-1)/2)*fs*1.15));
+    ctx.restore();
+  });
+  ctx.restore();
+  for(let i=0;i<24;i++){const a=i/24*Math.PI*2;ctx.beginPath();ctx.arc(c+Math.cos(a)*(R+1),c+Math.sin(a)*(R+1),2.6,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill()}
+}
+function list(){
+  $('list').innerHTML=GAMES.map(g=>`<label class="it${on.has(g.id)?'':' off'}"><input type="checkbox" data-id="${g.id}" ${on.has(g.id)?'checked':''}><span class="sw" style="background:${g.col}"></span><span><b>${esc(g.name)}</b><small>${esc(g.desc)}</small></span><span class="tag${g.url?'':' live'}">${g.url?'Digital':'Langsung'}</span></label>`).join('');
+  $('spin').disabled=spinning||!active().length;
+  $('hist').innerHTML=hist.length?'<b>Urutan terpilih:</b> '+hist.map((h,i)=>`${i+1}. ${esc(h)}`).join(' · '):'';
+}
+$('list').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id||spinning)return;e.target.checked?on.add(id):on.delete(id);save();list();draw()});
+$('reset').addEventListener('click',()=>{if(spinning)return;on=new Set(GAMES.map(g=>g.id));hist=[];save();list();draw()});
+function tick(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=1400;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.08,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.04);o.start();o.stop(actx.currentTime+.05)}catch(e){}}
+$('spin').addEventListener('click',()=>{
+  const g=active();if(spinning||!g.length)return;
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
+  spinning=true;list();
+  const seg=Math.PI*2/g.length,pick=Math.floor(Math.random()*g.length);
+  // segment i is centred at angle i*seg (from the top) before rotation; to bring it under the pin, rotation = -i*seg
+  const jitter=(Math.random()-.5)*seg*.7;
+  const cur=((angle%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+  let target=-pick*seg+jitter;target=((target%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+  let delta=target-cur;if(delta<0)delta+=Math.PI*2;delta+=Math.PI*2*(5+Math.floor(Math.random()*3));
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,dur=reduce?600:4800,start=performance.now(),a0=angle;
+  let lastSeg=Math.floor(a0/seg);
+  const step=t=>{
+    const p=Math.min(1,(t-start)/dur),e=1-Math.pow(1-p,4);
+    angle=a0+delta*e;draw();
+    const s=Math.floor(angle/seg);if(s!==lastSeg){lastSeg=s;tick()}
+    if(p<1)requestAnimationFrame(step);else done(g[pick]);
+  };
+  requestAnimationFrame(step);
+});
+function done(x){
+  spinning=false;hist.push(x.name);
+  $('rname').textContent=x.name;$('rdesc').textContent=x.desc;
+  const live=$('rlive');
+  if(x.url){$('rgo').hidden=false;$('rgo').href=x.url;live.hidden=true}
+  else{$('rgo').hidden=true;live.hidden=false;live.innerHTML='<b>Game langsung. Siapkan:</b><ul>'+(x.live||[]).map(l=>`<li>${esc(l)}</li>`).join('')+'</ul>'}
+  $('modal').hidden=false;$('rclose').focus();
+  if($('remove').checked){on.delete(x.id);save()}
+  list();
+}
+function close(){$('modal').hidden=true;draw()}
+$('rclose').addEventListener('click',close);
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)close()});
+const ro=new ResizeObserver(()=>draw());ro.observe(cv);
+list();draw();
+}
+</script>
+</body>
+</html>

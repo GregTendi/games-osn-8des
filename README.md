@@ -2,6 +2,8 @@
 
 Kumpulan permainan latihan OSN Biologi dari Logolymp Edu.
 
+Buka `index.html` (halaman utama) untuk spinwheel yang memilih game secara acak, termasuk game langsung *Loading Gel Elektroforesis*.
+
 ## Daftar permainan
 
 - [`puzzle-preparat/`](puzzle-preparat/): susun jigsaw sayatan melintang preparat tumbuhan, lalu tebak kelompoknya (monokotil/dikotil) dan organnya (akar/batang/daun).
