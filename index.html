@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Putar Game OSN</title>
+<title>Putar Topik OSN</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -62,8 +62,8 @@ a.b,button.b.pri{display:inline-flex;align-items:center;justify-content:center;m
 </head>
 <body>
 <header>
-<h1>Game apa berikutnya?</h1>
-<p>Putar roda untuk memilih game latihan OSN Biologi. Hilangkan centang pada game yang tidak ingin diikutkan.</p>
+<h1>Topik apa berikutnya?</h1>
+<p>Putar roda untuk memilih topik latihan OSN Biologi. Hilangkan centang pada topik yang tidak ingin diikutkan.</p>
 </header>
 <main>
 <section>
@@ -74,17 +74,17 @@ a.b,button.b.pri{display:inline-flex;align-items:center;justify-content:center;m
 </div>
 </section>
 <aside class="panel">
-<h2>Daftar game</h2>
+<h2>Daftar topik</h2>
 <div class="list" id="list"></div>
-<label class="opt"><input type="checkbox" id="remove" checked> Keluarkan game yang sudah terpilih dari roda</label>
-<div class="row"><button class="b" id="reset">Kembalikan semua game</button></div>
+<label class="opt"><input type="checkbox" id="remove" checked> Keluarkan topik yang sudah terpilih dari roda</label>
+<div class="row"><button class="b" id="reset">Kembalikan semua topik</button></div>
 <div class="hist" id="hist"></div>
 </aside>
 </main>
 
 <div class="modal" id="modal" hidden>
 <div class="card" role="dialog" aria-modal="true" aria-labelledby="rname">
-<div class="kick">Game terpilih</div>
+<div class="kick">Topik terpilih</div>
 <h2 id="rname"></h2>
 <p id="rdesc"></p>
 <div class="live" id="rlive" hidden></div>
@@ -96,11 +96,11 @@ a.b,button.b.pri{display:inline-flex;align-items:center;justify-content:center;m
 {
 // Tambah game baru di sini. Game tanpa url dimainkan langsung (tanpa perangkat).
 const GAMES=[
- {id:'puzzle',name:'Puzzle Preparat',desc:'Susun jigsaw sayatan melintang, lalu tebak monokotil/dikotil dan organnya.',url:'puzzle-preparat/',col:'#a3195b'},
- {id:'polinator',name:'Pasangkan Polinator',desc:'Pasangkan 10 bunga dengan polinatornya berdasarkan sindrom penyerbukan.',url:'polinator/',col:'#0f8a78'},
- {id:'hafalan',name:'Hafalan Spesies',desc:'Hafalkan foto dan nama ilmiah, lalu tebak spesies yang keluar.',url:'hafalan-spesies/',col:'#d9822b'},
- {id:'organ',name:'Tebak Organ',desc:'Satu pemain memegang perangkat di atas kepala, tim memberi petunjuk.',url:'tebak-organ/',col:'#3d5a98'},
- {id:'gel',name:'Loading Gel Elektroforesis',desc:'Game langsung: muat sampel DNA ke sumur gel agarosa dengan mikropipet.',url:'',col:'#6b3fa0',
+ {id:'puzzle',name:'Anatomi Fisiologi Tumbuhan',desc:'Susun jigsaw sayatan melintang, lalu tebak monokotil/dikotil dan organnya.',url:'puzzle-preparat/',col:'#a3195b'},
+ {id:'polinator',name:'Ekologi dan Etologi',desc:'Pasangkan 10 bunga dengan polinatornya berdasarkan sindrom penyerbukan.',url:'polinator/',col:'#0f8a78'},
+ {id:'hafalan',name:'Biosistematika',desc:'Hafalkan foto dan nama ilmiah, lalu tebak spesies yang keluar.',url:'hafalan-spesies/',col:'#d9822b'},
+ {id:'organ',name:'Anatomi Fisiologi Hewan',desc:'Satu pemain memegang perangkat di atas kepala, tim memberi petunjuk.',url:'tebak-organ/',col:'#3d5a98'},
+ {id:'gel',name:'Biologi Sel dan Molekuler',desc:'Game langsung, Loading Gel Elektroforesis: muat sampel DNA ke sumur gel agarosa dengan mikropipet.',url:'',col:'#6b3fa0',
   live:['Gel agarosa (atau gel latihan) dengan sumur','Mikropipet dan tip','Sampel/pewarna loading dye','Penilaian: ketepatan masuk sumur, tidak menusuk gel, tidak ada gelembung, waktu']}
 ];
 const $=id=>document.getElementById(id);
@@ -118,7 +118,7 @@ function draw(){
   const g=active(),R=S/2-6,c=S/2;
   ctx.save();ctx.translate(c,c);
   ctx.beginPath();ctx.arc(0,0,R+4,0,Math.PI*2);ctx.fillStyle='#17201c';ctx.fill();
-  if(!g.length){ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.fillStyle='#dfe4e1';ctx.fill();ctx.fillStyle='#5d6964';ctx.font='600 16px Inter,sans-serif';ctx.textAlign='center';ctx.fillText('Pilih minimal satu game',0,R*.62);ctx.restore();return}
+  if(!g.length){ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.fillStyle='#dfe4e1';ctx.fill();ctx.fillStyle='#5d6964';ctx.font='600 16px Inter,sans-serif';ctx.textAlign='center';ctx.fillText('Pilih minimal satu topik',0,R*.62);ctx.restore();return}
   const seg=Math.PI*2/g.length;
   ctx.rotate(angle);
   g.forEach((x,i)=>{
@@ -126,8 +126,8 @@ function draw(){
     ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R,a0,a0+seg);ctx.closePath();ctx.fillStyle=x.col;ctx.fill();
     ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3;ctx.stroke();
     ctx.save();ctx.rotate(a0+seg/2);
-    const fs=Math.max(12,Math.min(22,S*0.036));ctx.font=`700 ${fs}px Sora,Inter,sans-serif`;ctx.fillStyle='#fff';ctx.textAlign='right';ctx.textBaseline='middle';
-    const maxW=R*0.56,lines=wrap(x.name,maxW).slice(0,3);
+    const fs=Math.max(11,Math.min(20,S*0.031));ctx.font=`700 ${fs}px Sora,Inter,sans-serif`;ctx.fillStyle='#fff';ctx.textAlign='right';ctx.textBaseline='middle';
+    const maxW=R*0.6,lines=wrap(x.name,maxW).slice(0,3);
     lines.forEach((l,k)=>ctx.fillText(l,R-16,(k-(lines.length-1)/2)*fs*1.15));
     ctx.restore();
   });
