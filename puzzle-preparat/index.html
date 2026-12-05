@@ -68,6 +68,7 @@ select{min-height:44px;font:16px Inter,sans-serif;border-radius:10px;border:1.5p
 .win{animation:pop .5s ease}
 @keyframes pop{0%{transform:scale(.97)}60%{transform:scale(1.015)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.win{animation:none}}
+.fbk{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 18px;border-radius:10px;background:var(--grn);color:#fff;font:600 15px Inter,sans-serif;text-decoration:none}.fbk[hidden]{display:none}.fbk:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -105,6 +106,7 @@ select{min-height:44px;font:16px Inter,sans-serif;border-radius:10px;border:1.5p
 <div><b id="sd">0/4</b>Preparat selesai</div>
 <div><b id="mv">0</b>Total langkah</div>
 </div>
+<a class="fbk" id="fbk" href="../feedback/" hidden style="margin-top:14px">Semua selesai! Beri feedback →</a>
 </aside>
 </main>
 <script>
@@ -216,6 +218,7 @@ function opts(el,list,key){
 const nextOpen=()=>st.findIndex((x,i)=>i!==cur&&!(x&&x.solved&&x.answered));
 function panel(){
   const s=st[cur];
+  $('fbk').hidden=!st.every(x=>x&&x.solved&&x.answered);
   $('lock').hidden=s.solved;$('quiz').hidden=!s.solved;
   if(!s.solved)return;
   if(s.answered)picks={g:s.gpick,o:s.opick};

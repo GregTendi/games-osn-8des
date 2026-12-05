@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback Games Biologi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ucapan terima kasih yang hangat setelah bermain
+   IDEA: kartu undangan kecil dengan QR besar di tengah
+   PICTURE: QR code di atas kartu putih, mudah dipindai dari layar proyektor
+   COLOUR and TYPE: magenta + hijau seri Games Biologi; Sora + Inter
+   LAYOUT: satu kartu di tengah layar */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f5,#121614);--card:light-dark(#ffffff,#1b201e);--ink:light-dark(#17201c,#e8eeea);--mute:light-dark(#5d6964,#9aa7a1);--line:light-dark(#dfe4e1,#2c3430);--mag:light-dark(#a3195b,#e2559a);--grn:light-dark(#0f8a78,#3cc4ae)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;padding:24px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--grn);border-radius:18px;max-width:460px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 14px 40px -20px rgba(0,0,0,.35)}
+h1{font:800 clamp(26px,6vw,34px)/1.1 Sora,sans-serif;margin:0 0 8px;text-wrap:balance}
+p{color:var(--mute);margin:0 0 18px}
+.qr{background:#fff;border-radius:14px;padding:14px;display:inline-block;border:1px solid var(--line)}
+.qr img{width:min(260px,64vw);height:auto;display:block;image-rendering:pixelated}
+.link{display:block;margin:16px 0 6px;font:700 20px Sora,sans-serif;color:var(--mag);text-decoration:none;word-break:break-all}
+.link:hover{text-decoration:underline}
+.small{font-size:14px;color:var(--mute)}
+.back{display:inline-flex;align-items:center;min-height:46px;margin-top:18px;padding:8px 18px;border-radius:10px;border:1.5px solid var(--line);color:var(--ink);font-weight:600;text-decoration:none}
+a:focus-visible{outline:3px solid var(--grn);outline-offset:3px}
+</style>
+</head>
+<body>
+<main class="card">
+<h1>Terima kasih sudah bermain!</h1>
+<p>Bantu kami membuat Games Biologi lebih seru. Pindai QR code di bawah atau buka linknya untuk mengisi feedback.</p>
+<div class="qr"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAbgAAAG4CAAAAAASoa1vAAAEu0lEQVR42u3dMW4cMRBFwd+G73/lduhI0HLY5K7serFkC1MYBg1yWB39xH55BOAETuDACZzAgRM4gRM4cAIncOAETuAEDpzACRw4gRM4gQMncAIHTuAEDpzACZzAgRM4gQMncAIncOAETuDACZzO9Hv1F2r+b+jv/6te/Mt65q/v9z8Eb5ylUuAEDpzACZzAgRM45fTIK8+nNHlhaFTPZ0y98fNf/F+vTNFOPAVvnKVS4AQOnMAJnMCBEziBi1llzk3d+vnP7Gy967P76k48BW+cpVLgBA6cwAmcwIETOIGLWeUHVTPzxno+t2xvnMAJHDiBEzhwAidw4ARO+T9nlTVzJH318HZ54wRO4MAJnMCBEziBEzhwyj8xq+wD/07NzyczsyXzA/ZheuMslQIncOAETuDACZzACVzMKnNwM+IX08FanE/WzH7LetNT8MZZKgVO4MAJnMAJHDiBE7j/r+of8b3K3Nuq6XuVAidw4ARO4MAJnMAJHDjlJ8wq694Gx40Ltmtm+Lh6Bnz1uvL2xlkqBU7gBA6cwAkcOIETOOXhGfCe2fe4OMn7gHtwXhl/vjKN7e8Hv944S6XACRw4gRM4gQMncMqbPnu4uh9uY2jUB65o2djC12dPMHvjLJUCJ3DgBE7gBA6cwAlcHCW+9bnCnvnU4c753sVZ5dQxYUeJLZUCJ3ACB07gBA6cwAmcMvzZw2xsdjzwOcSe/45hzR+K/urfdJTYUilwAidw4ARO4MAJnMDFrHJi/2RvHLQ+cEK6ZwaONXTivdfuu/HGWSoFTuDACZzACRw4gRO4+F5lHl4nnaFJXt2bT27st9w5wV7eOEulwAmcwIETOIEDJ3ACp9z5XuXOBTZ19ubqjW2ePTT+9L1KS6XACZzAgRM4gQMncAKnDN8DnhcmcD0zw9yZN24c5K75K8SdAbdUCpzACRw4gRM4cAIncMr0rLIO7DRcnOTt7ArtsztEc/bEuzfOUilwAgdO4AQOnMAJnMDFPeB5uNlxY/JXGxdvD32vcueenbgHXODACZzAgRM4gQMncAKn3L8HvIY2NR4Yi25satzZD+l7lQIHTuAEDpzACRw4jwCc8rO35/X85cl94Ezv4q7AwyeVvXGWSoETOIEDJ3ACB07gBC5mlR/192Tku4RvOuu7MbF1lNhSKXACJ3DgBE7gwAmcwMUVLTl5L0vWxnT9fD/k6nbOA2PR3Ntp6o2zVAqcwIETOIEDJ3ACJ3BxnXQGTjkf+OZgDf1uzxw3P/wEvXGWSoETOHACJ3DgBE7gBC5mlXk4e+yZHYurn8msjduth65l8cYJHDiBEzhwAidw4DwCcAKnXJpVJkcv0dnZV7kxWOyhKW3NzzC9cZZKgRM4cAIncOAETuAELmaVuX+3zokLuRc/KHnic5jlbh1LpcAJnMCBEziBAydwAqfMziovfsGxhy656fHdn1sjUm+cpVLgBE7gwAmcwIETOIGLWWWu3I+Ti3fu9MZsM/Nzy9hXKXDgBE7gwAmcwIETON2r2jPwxgmcwIETOIEDJ3ACJ3DgBE7gwAmcwAkcOIETOHACJ3ACB07gBA6cwAkcOIETOIEDJ3ACB07gBE7gwAmcwIETOIHT3/4Amf3MeqJJ1lkAAAAASUVORK5CYII=" alt="QR code menuju bit.ly/FeedbackGKBio"></div>
+<a class="link" href="https://bit.ly/FeedbackGKBio" target="_blank" rel="noopener">bit.ly/FeedbackGKBio</a>
+<div class="small">Hanya butuh 1–2 menit.</div>
+<a class="back" href="../">← Kembali ke Games Biologi</a>
+</main>
+</body>
+</html>

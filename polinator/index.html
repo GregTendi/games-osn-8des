@@ -67,6 +67,7 @@ button:focus-visible,.po:focus-visible{outline:3px solid var(--grn);outline-offs
 @media(min-width:861px){.fl .ph{aspect-ratio:16/10}}
 @media(max-width:520px){.flowers{gap:10px}.fl .slot{margin:8px;min-height:68px;font-size:13px}.slot .po{width:52px}.slot .lbl{font-size:14px}.po span{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.fl{transition:none}}
+.fbk{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 18px;border-radius:10px;background:var(--grn);color:#fff;font:600 15px Inter,sans-serif;text-decoration:none}.fbk[hidden]{display:none}.fbk:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -130,7 +131,7 @@ function render(){
   if(checked||locked.size===F.length){
     const n=locked.size;
     res.className='res show'+(n<F.length?' bad':'');
-    res.innerHTML=n===F.length?`<b>${n}/${n} benar!</b>${NOTE}`:`<b>${n}/${F.length} benar</b>Pasangan yang salah ditandai magenta. Pindahkan lalu periksa lagi.`;
+    res.innerHTML=n===F.length?`<b>${n}/${n} benar!</b>${NOTE}<div style="margin-top:10px"><a class="fbk" href="../feedback/">Beri feedback →</a></div>`:`<b>${n}/${F.length} benar</b>Pasangan yang salah ditandai magenta. Pindahkan lalu periksa lagi.`;
   }else res.className='res';
 }
 const allRight=()=>F.every(f=>place[f.id]===f.ans);

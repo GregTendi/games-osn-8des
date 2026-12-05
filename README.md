@@ -12,3 +12,5 @@ Buka `index.html` (halaman utama) untuk spinwheel yang memilih topik secara acak
 - [`tebak-organ/`](tebak-organ/) **Anatomi Fisiologi Hewan**: tebak-tebakan ala Eat Bulaga. Perangkat dipegang di atas kepala, tim memberi petunjuk, pembawa acara menekan Benar/Lewati, dengan timer per giliran.
 
 Setiap permainan adalah satu file HTML mandiri (gambar sudah tertanam), jadi bisa langsung dibuka di browser.
+
+Halaman feedback ada di [`feedback/`](feedback/) (QR code dan link bit.ly/FeedbackGKBio). Halaman ini ditautkan dari akhir setiap game dan dari home.

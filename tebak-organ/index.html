@@ -64,6 +64,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--grn);outline-of
 .hist{margin-top:10px;font-size:14px;color:var(--mute)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.flash{transition:none}}
+.fbk{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 18px;border-radius:10px;background:var(--grn);color:#fff;font:600 15px Inter,sans-serif;text-decoration:none}.fbk[hidden]{display:none}.fbk:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -109,7 +110,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--grn);outline-of
 <div class="score" id="score"></div>
 <p class="sub" id="rmsg" style="margin-bottom:0"></p>
 <div class="res" id="res"></div>
-<div class="row"><button class="b pri" id="again">Giliran berikutnya</button><button class="b" id="home">Pengaturan</button></div>
+<div class="row"><button class="b pri" id="again">Giliran berikutnya</button><button class="b" id="home">Pengaturan</button><a class="fbk" href="../feedback/">Beri feedback</a></div>
 </div>
 </section>
 
