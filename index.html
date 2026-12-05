@@ -58,14 +58,29 @@ a.b,button.b.pri{display:inline-flex;align-items:center;justify-content:center;m
 @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.card{animation:none}}
 [hidden]{display:none!important}
+.mode{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--card);border:1px solid var(--line);margin-top:14px}
+.mode button{min-height:44px;padding:8px 18px;border-radius:999px;border:0;background:transparent;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pick{max-width:1100px;margin:auto;padding:16px max(5vw,16px) 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tile{display:flex;flex-direction:column;gap:6px;text-align:start;background:var(--card);border:1.5px solid var(--line);border-top:8px solid var(--c);border-radius:14px;padding:16px;color:var(--ink);text-decoration:none;font:inherit;cursor:pointer;min-height:150px}
+.tile:hover{border-color:var(--c)}
+button.tile{width:100%;justify-content:flex-start;align-items:stretch}
+.tile b{font:700 20px/1.15 Sora,sans-serif}
+.tile small{color:var(--mute);font-size:14px;flex:1}
+.tile .go{font-weight:600;color:var(--c)}
+.tile .tag{align-self:flex-start;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--grnS);color:var(--grn)}
+.tile .tag.live{background:var(--magS);color:var(--mag)}
+.tile:focus-visible{outline:3px solid var(--grn);outline-offset:2px}
+.foot{max-width:1100px;margin:auto;padding:0 max(5vw,16px) 32px;font-size:13px;color:var(--mute)}
 </style>
 </head>
 <body>
 <header>
 <h1>Games Biologi</h1>
-<p>Putar roda untuk memilih topik latihan OSN Biologi. Hilangkan centang pada topik yang tidak ingin diikutkan.</p>
+<p id="intro">Putar roda untuk memilih topik latihan OSN Biologi. Hilangkan centang pada topik yang tidak ingin diikutkan.</p>
+<div class="mode" role="group" aria-label="Cara memilih"><button data-m="wheel">Putar roda</button><button data-m="pick">Pilih langsung</button></div>
 </header>
-<main>
+<main id="wheelView">
 <section>
 <div class="stage">
 <div class="pin" aria-hidden="true"></div>
@@ -82,6 +97,8 @@ a.b,button.b.pri{display:inline-flex;align-items:center;justify-content:center;m
 <p style="margin:16px 0 0;font-size:13px;color:var(--mute)">Ada masukan? <a href="feedback/" style="color:var(--mag);font-weight:600">Beri feedback</a></p>
 </aside>
 </main>
+<section class="pick" id="pickView" hidden></section>
+<p class="foot" id="pickFoot" hidden>Ada masukan? <a href="feedback/" style="color:var(--mag);font-weight:600">Beri feedback</a></p>
 
 <div class="modal" id="modal" hidden>
 <div class="card" role="dialog" aria-modal="true" aria-labelledby="rname">
@@ -114,6 +131,7 @@ const cv=$('wheel'),ctx=cv.getContext('2d');
 function wrap(text,maxW){const w=text.split(' '),lines=[];let cur='';for(const x of w){const t=cur?cur+' '+x:x;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=x}else cur=t}lines.push(cur);return lines}
 function draw(){
   const S=cv.clientWidth,dpr=Math.min(2,devicePixelRatio||1);
+  if(S<40)return;
   if(cv.width!==Math.round(S*dpr)){cv.width=Math.round(S*dpr);cv.height=Math.round(S*dpr)}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,S,S);
   const g=active(),R=S/2-6,c=S/2;
@@ -165,20 +183,38 @@ $('spin').addEventListener('click',()=>{
 });
 function done(x){
   spinning=false;hist.push(x.name);
+  show(x,true);
+}
+function show(x,fromWheel){
   $('rname').textContent=x.name;$('rdesc').textContent=x.desc;
   const live=$('rlive');
   if(x.url){$('rgo').hidden=false;$('rgo').href=x.url;live.hidden=true}
   else{$('rgo').hidden=true;live.hidden=false;live.innerHTML='<b>Game langsung. Siapkan:</b><ul>'+(x.live||[]).map(l=>`<li>${esc(l)}</li>`).join('')+'</ul>'}
+  $('modal').querySelector('.kick').textContent=fromWheel?'Topik terpilih':'Topik';
   $('modal').hidden=false;$('rclose').focus();
-  if($('remove').checked){on.delete(x.id);save()}
-  list();
+  if(fromWheel){if($('remove').checked){on.delete(x.id);save()}list()}
 }
 function close(){$('modal').hidden=true;draw()}
 $('rclose').addEventListener('click',close);
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)close()});
+function pick(){
+  $('pickView').innerHTML=GAMES.map(g=>g.url
+    ?`<a class="tile" style="--c:${g.col}" href="${esc(g.url)}"><span class="tag">Digital</span><b>${esc(g.name)}</b><small>${esc(g.desc)}</small><span class="go">Mainkan →</span></a>`
+    :`<button class="tile" style="--c:${g.col}" data-live="${g.id}"><span class="tag live">Langsung</span><b>${esc(g.name)}</b><small>${esc(g.desc)}</small><span class="go">Lihat persiapan →</span></button>`).join('');
+}
+$('pickView').addEventListener('click',e=>{const b=e.target.closest('[data-live]');if(b)show(GAMES.find(g=>g.id===b.dataset.live),false)});
+let mode='wheel';try{mode=localStorage.getItem('home-mode')==='pick'?'pick':'wheel'}catch(e){}
+function setMode(m){
+  mode=m;try{localStorage.setItem('home-mode',m)}catch(e){}
+  for(const b of document.querySelectorAll('.mode button'))b.setAttribute('aria-pressed',b.dataset.m===m);
+  $('wheelView').hidden=m!=='wheel';$('pickView').hidden=m!=='pick';$('pickFoot').hidden=m!=='pick';
+  $('intro').textContent=m==='wheel'?'Putar roda untuk memilih topik latihan OSN Biologi. Hilangkan centang pada topik yang tidak ingin diikutkan.':'Pilih topik latihan OSN Biologi yang ingin dimainkan.';
+  if(m==='wheel')draw();
+}
+document.querySelector('.mode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b&&!spinning)setMode(b.dataset.m)});
 const ro=new ResizeObserver(()=>draw());ro.observe(cv);
-list();draw();
+list();pick();setMode(mode);
 }
 </script>
 </body>
